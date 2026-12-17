@@ -1,0 +1,242 @@
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f1f0fb;
+    color: #24223a;
+    margin: 0;
+}
+
+.header {
+    background: linear-gradient(135deg, #5b4cf0, #9b3fd8);
+    color: white;
+    text-align: center;
+    padding: 28px 16px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 36px;
+    letter-spacing: 2px;
+}
+
+.header p {
+    margin: 6px 0 0;
+    opacity: 0.85;
+}
+
+.container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+}
+
+.card {
+    background: white;
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 14px rgba(60, 40, 160, 0.08);
+}
+
+h2 {
+    margin: 0 0 12px;
+    font-size: 19px;
+}
+
+.profile-name {
+    margin: 0 0 14px;
+    color: #5f5c7a;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.stat {
+    background: #f6f5ff;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+}
+
+.stat-label {
+    display: block;
+    font-size: 13px;
+    color: #7a7794;
+}
+
+.stat-value {
+    display: block;
+    font-size: 20px;
+    font-weight: bold;
+    color: #4b3fd1;
+    margin-top: 4px;
+}
+
+.progress-text {
+    margin: 16px 0 6px;
+    font-size: 13px;
+    color: #7a7794;
+}
+
+.progress {
+    background: #ebe9f8;
+    border-radius: 10px;
+    height: 12px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, #5b4cf0, #9b3fd8);
+    height: 100%;
+    width: 0;
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.actions .card {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    color: #5f5c7a;
+    margin: 8px 0 4px;
+}
+
+input, select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 10px;
+    border: 1px solid #d6d3ee;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #5b4cf0;
+}
+
+button {
+    width: 100%;
+    margin-top: 14px;
+    padding: 10px;
+    background: #5b4cf0;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #4536d1;
+}
+
+button.small {
+    width: auto;
+    margin-top: 10px;
+    padding: 6px 14px;
+    font-size: 13px;
+}
+
+.games {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.game {
+    border: 1px solid #e6e4f5;
+    border-radius: 10px;
+    padding: 12px 14px;
+}
+
+.game h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+}
+
+.game p {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: #7a7794;
+}
+
+.price {
+    display: inline-block;
+    background: #f1effd;
+    color: #4b3fd1;
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.price.free {
+    background: #e3f7e6;
+    color: #1d7a2e;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th, td {
+    text-align: left;
+    padding: 8px;
+    border-bottom: 1px solid #efeef7;
+}
+
+th {
+    color: #7a7794;
+    font-weight: normal;
+    font-size: 13px;
+}
+
+.empty {
+    color: #9a97b0;
+    font-style: italic;
+}
+
+.message {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    max-width: 360px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-weight: bold;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    display: none;
+    z-index: 10;
+}
+
+.message.show {
+    display: block;
+}
+
+.success {
+    background: #e3f7e6;
+    color: #1d7a2e;
+}
+
+.error {
+    background: #fde4e4;
+    color: #b3261e;
+}
+
+@media (max-width: 760px) {
+    .stats, .actions, .games {
+        grid-template-columns: 1fr 1fr;
+    }
+}

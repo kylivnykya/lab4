@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIXELVERSE</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <header class="header">
+        <h1>🎮 PIXELVERSE</h1>
+        <p>Ігровий портал</p>
+    </header>
+
+    <div id="message" class="message"></div>
+
+    <main class="container">
+
+        <section class="card">
+            <h2>👤 Профіль гравця</h2>
+            <p class="profile-name" id="profile-name">Завантаження...</p>
+
+            <div class="stats">
+                <div class="stat">
+                    <span class="stat-label">Рівень</span>
+                    <span class="stat-value" id="stat-level">-</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Бали</span>
+                    <span class="stat-value" id="stat-points">-</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Баланс</span>
+                    <span class="stat-value" id="stat-balance">-</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Статус</span>
+                    <span class="stat-value" id="stat-status">-</span>
+                </div>
+            </div>
+
+            <p class="progress-text" id="progress-text"></p>
+            <div class="progress">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </section>
+
+        <div class="actions">
+            <section class="card">
+                <h2>💰 Поповнити</h2>
+                <label for="money-amount">Сума, грн</label>
+                <input type="number" id="money-amount" placeholder="200">
+                <button onclick="addMoney()">Поповнити</button>
+            </section>
+
+            <section class="card">
+                <h2>🕹️ Зіграти</h2>
+                <label for="play-game">Гра</label>
+                <select id="play-game"></select>
+                <label for="play-duration">Хвилин</label>
+                <input type="number" id="play-duration" placeholder="30">
+                <label for="play-score">Набрано балів</label>
+                <input type="number" id="play-score" placeholder="150">
+                <button onclick="playGame()">Зіграти</button>
+            </section>
+
+            <section class="card">
+                <h2>⭐ Відгук</h2>
+                <label for="review-game">Гра</label>
+                <select id="review-game"></select>
+                <label for="review-rating">Оцінка від 0 до 10</label>
+                <input type="number" id="review-rating" placeholder="9">
+                <label for="review-comment">Ваш відгук</label>
+                <input type="text" id="review-comment" placeholder="Що сподобалось?">
+                <button onclick="addReview()">Надіслати</button>
+            </section>
+        </div>
+
+        <section class="card">
+            <h2>📚 Каталог ігор</h2>
+            <div class="games" id="games"></div>
+        </section>
+
+        <section class="card">
+            <h2>📜 Історія ігор</h2>
+            <table id="sessions-table"></table>
+        </section>
+
+        <section class="card">
+            <h2>💬 Відгуки</h2>
+            <table id="reviews-table"></table>
+        </section>
+
+    </main>
+
+    <script>
+        async function sendRequest(url, method, data) {
+            const options = {
+                method: method,
+                headers: { "Content-Type": "application/json" }
+            };
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+
+            const response = await fetch(url, options);
+            const result = await response.json();
+
+            if (!response.ok) {
+                let text = "Перевірте введені дані";
+                if (typeof result.detail === "string") {
+                    text = result.detail;
+                }
+                throw new Error(text);
+            }
+            return result;
+        }
+
+        function showMessage(text, isError) {
+            const box = document.getElementById("message");
+            box.textContent = text;
+            if (isError) {
+                box.className = "message show error";
+            } else {
+                box.className = "message show success";
+            }
+            setTimeout(function () {
+                box.className = "message";
+            }, 4000);
+        }
+
+        function showError(error) {
+            if (error instanceof TypeError) {
+                showMessage("Немає зв'язку з сервером. Перевірте, чи запущено main.py", true);
+            } else {
+                showMessage(error.message, true);
+            }
+        }
+
+        function fillTable(tableId, headers, rows) {
+            const table = document.getElementById(tableId);
+            table.innerHTML = "";
+
+            if (rows.length === 0) {
+                const row = table.insertRow();
+                const cell = row.insertCell();
+                cell.textContent = "Поки що порожньо";
+                cell.className = "empty";
+                return;
+            }
+
+            const headRow = table.insertRow();
+            for (const header of headers) {
+                const cell = document.createElement("th");
+                cell.textContent = header;
+                headRow.appendChild(cell);
+            }
+
+            for (const row of rows) {
+                const tableRow = table.insertRow();
+                for (const value of row) {
+                    const cell = tableRow.insertCell();
+                    cell.textContent = value;
+                }
+            }
+        }
+
+        function createGameCard(game) {
+            const card = document.createElement("div");
+            card.className = "game";
+
+            const title = document.createElement("h3");
+            title.textContent = game.title;
+            card.appendChild(title);
+
+            const info = document.createElement("p");
+            info.textContent = game.genre + " · " + game.age_limit + "+ · ⭐ " + game.rating;
+            card.appendChild(info);
+
+            const price = document.createElement("span");
+            if (game.price === 0) {
+                price.textContent = "Безкоштовно";
+                price.className = "price free";
+            } else {
+                price.textContent = game.price + " грн";
+                price.className = "price";
+            }
+            card.appendChild(price);
+
+            const button = document.createElement("button");
+            button.textContent = "Обрати";
+            button.className = "small";
+            button.onclick = function () {
+                document.getElementById("play-game").value = game.title;
+                document.getElementById("play-duration").focus();
+            };
+            card.appendChild(button);
+
+            return card;
+        }
+
+        async function loadProfile() {
+            try {
+                const player = await sendRequest("/api/profile", "GET");
+
+                let about = player.username + ", " + player.age + " років · улюблений жанр: " + player.genre;
+                if (player.bonus) {
+                    about = about + " · бонус: бали x" + player.bonus;
+                }
+                document.getElementById("profile-name").textContent = about;
+                document.getElementById("stat-level").textContent = player.level;
+                document.getElementById("stat-points").textContent = player.points;
+                document.getElementById("stat-balance").textContent = player.balance + " грн";
+
+                let status = player.status;
+                if (player.bonus) {
+                    status = "⭐ " + status;
+                }
+                document.getElementById("stat-status").textContent = status;
+
+                const progress = player.points % 100;
+                document.getElementById("progress-bar").style.width = progress + "%";
+                document.getElementById("progress-text").textContent =
+                    "До рівня " + (player.level + 1) + ": ще " + (100 - progress) + " балів";
+            } catch (error) {
+                showError(error);
+            }
+        }
+
+        async function loadGames() {
+            try {
+                const games = await sendRequest("/api/games", "GET");
+
+                const container = document.getElementById("games");
+                container.innerHTML = "";
+                for (const game of games) {
+                    container.appendChild(createGameCard(game));
+                }
+
+                const playSelect = document.getElementById("play-game");
+                const reviewSelect = document.getElementById("review-game");
+                playSelect.innerHTML = "";
+                reviewSelect.innerHTML = "";
+                for (const game of games) {
+                    playSelect.add(new Option(game.title, game.title));
+                    reviewSelect.add(new Option(game.title, game.title));
+                }
+            } catch (error) {
+                showError(error);
+            }
+        }
+
+        async function loadHistory() {
+            try {
+                const history = await sendRequest("/api/history", "GET");
+
+                const sessionRows = [];
+                for (const session of history.sessions) {
+                    sessionRows.push([session.id, session.game, session.duration + " хв", session.score, session.status]);
+                }
+                fillTable("sessions-table", ["№", "Гра", "Час", "Бали", "Статус"], sessionRows);
+
+                const reviewRows = [];
+                for (const review of history.reviews) {
+                    reviewRows.push([review.game, review.author, review.rating + "/10", review.comment]);
+                }
+                fillTable("reviews-table", ["Гра", "Автор", "Оцінка", "Відгук"], reviewRows);
+            } catch (error) {
+                showError(error);
+            }
+        }
+
+        async function addMoney() {
+            const amount = Number(document.getElementById("money-amount").value);
+            try {
+                const result = await sendRequest("/api/money", "POST", { amount: amount });
+                showMessage("Баланс поповнено! Тепер: " + result.balance + " грн", false);
+                document.getElementById("money-amount").value = "";
+                loadProfile();
+            } catch (error) {
+                showError(error);
+            }
+        }
+
+        async function playGame() {
+            const data = {
+                title: document.getElementById("play-game").value,
+                duration: Number(document.getElementById("play-duration").value),
+                score: Number(document.getElementById("play-score").value)
+            };
+            try {
+                const result = await sendRequest("/api/play", "POST", data);
+                showMessage("Сеанс №" + result.id + " у грі " + result.game +
+                    " завершено! Рівень: " + result.level +
+                    ", баланс: " + result.balance + " грн", false);
+                loadProfile();
+                loadHistory();
+            } catch (error) {
+                showError(error);
+            }
+        }
+
+        async function addReview() {
+            const data = {
+                title: document.getElementById("review-game").value,
+                rating: Number(document.getElementById("review-rating").value),
+                comment: document.getElementById("review-comment").value
+            };
+            try {
+                const result = await sendRequest("/api/review", "POST", data);
+                showMessage("Дякуємо за відгук! Новий рейтинг гри " + result.game + ": " + result.new_rating, false);
+                document.getElementById("review-comment").value = "";
+                loadGames();
+                loadHistory();
+            } catch (error) {
+                showError(error);
+            }
+        }
+
+        loadProfile();
+        loadGames();
+        loadHistory();
+    </script>
+</body>
+</html>
